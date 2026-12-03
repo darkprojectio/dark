@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARK — игровой бот в Telegram</title>
+<meta name="description" content="DARK — игровой бот в Telegram: экономика, бизнес, кланы, казино и зимние события. Заходи и начни свою историю.">
+<style>
+  :root{
+    --bg:#060b14;
+    --bg-2:#0a1322;
+    --card:#101a2b;
+    --card-2:#0d1626;
+    --line:#1b2942;
+    --blue:#2f7dff;
+    --blue-2:#63a4ff;
+    --blue-dark:#1247a8;
+    --green:#39d98a;
+    --text:#e9f1ff;
+    --muted:#8ea4c6;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1180px,92vw);margin:0 auto}
+
+  /* фон */
+  .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+      radial-gradient(1100px 700px at 12% -10%,#123a7d 0%,transparent 60%),
+      radial-gradient(900px 600px at 95% 8%,#0f2a57 0%,transparent 55%),
+      linear-gradient(180deg,#060b14 0%,#08101d 45%,#060b14 100%);}
+  .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:float 16s ease-in-out infinite}
+  .orb.a{width:520px;height:520px;left:-140px;top:120px;background:#1a5bd6}
+  .orb.b{width:420px;height:420px;right:-120px;top:340px;background:#0e4fbe;animation-delay:-6s}
+  .orb.c{width:360px;height:360px;left:40%;bottom:-160px;background:#123f96;animation-delay:-11s}
+  @keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-36px,0)}}
+
+  /* снег */
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{position:absolute;top:-10px;color:#cfe3ff;opacity:.55;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(280deg)}}
+
+  /* шапка */
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+    background:linear-gradient(180deg,rgba(6,11,20,.92),rgba(6,11,20,.55));
+    border-bottom:1px solid rgba(27,41,66,.7)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:30px;letter-spacing:2px}
+  .logo span{background:linear-gradient(180deg,#8fc0ff,#2f7dff);-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 34px rgba(47,125,255,.45)}
+  .logo i{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 16px 4px rgba(47,125,255,.8);display:inline-block}
+  .links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .links a:hover{color:var(--text)}
+  .burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    color:var(--text);font-size:20px;cursor:pointer}
+  .mobile{display:none;flex-direction:column;gap:14px;padding:10px 0 20px;color:var(--muted)}
+  .mobile a{padding:8px 0;border-top:1px solid rgba(27,41,66,.6)}
+
+  /* кнопки */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    padding:16px 30px;border-radius:16px;font-weight:800;font-size:16px;letter-spacing:.2px;
+    background:linear-gradient(180deg,#3d8bff,#1e63e0);color:#fff;border:none;cursor:pointer;
+    box-shadow:0 14px 34px rgba(31,99,224,.42),inset 0 1px 0 rgba(255,255,255,.28);
+    transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(31,99,224,.55);filter:brightness(1.05)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:rgba(20,32,52,.72);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+  .btn.ghost:hover{border-color:#2f568f}
+
+  /* герой */
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:56px 0 30px}
+  .mascot{position:relative;display:grid;place-items:center}
+  .mascot svg{width:min(430px,86vw);height:auto;filter:drop-shadow(0 26px 60px rgba(21,71,160,.55))}
+  .ring{position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid rgba(47,125,255,.22);
+    box-shadow:inset 0 0 90px rgba(47,125,255,.16);animation:pulse 5s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.05);opacity:1}}
+
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+    background:rgba(47,125,255,.14);border:1px solid rgba(47,125,255,.35);color:#bcd7ff;font-size:13px;font-weight:700}
+  h1{font-size:clamp(30px,4.4vw,54px);line-height:1.08;margin:18px 0 14px;letter-spacing:-.5px}
+  h1 em{font-style:normal;background:linear-gradient(90deg,#7db4ff,#2f7dff 60%,#1a5bd6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:clamp(15px,1.6vw,18px);max-width:52ch;margin:0 0 26px}
+  .cta{display:flex;flex-wrap:wrap;gap:14px}
+
+  /* статистика */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px 0 0}
+  .stat{background:linear-gradient(180deg,rgba(20,31,50,.92),rgba(13,22,38,.92));border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px 22px;position:relative;overflow:hidden}
+  .stat::after{content:"";position:absolute;inset:0;background:radial-gradient(220px 120px at 100% 0%,rgba(47,125,255,.18),transparent 70%)}
+  .stat .label{color:var(--muted);font-size:13px;letter-spacing:.3px;text-transform:uppercase;font-weight:700}
+  .stat .value{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin-top:8px;letter-spacing:-.5px}
+  .stat .value small{font-size:.5em;color:var(--muted);font-weight:700;margin-left:4px}
+  .stat.online .value{color:var(--green);display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(57,217,138,.6);animation:live 2s infinite}
+  @keyframes live{0%{box-shadow:0 0 0 0 rgba(57,217,138,.55)}70%{box-shadow:0 0 0 12px rgba(57,217,138,0)}100%{box-shadow:0 0 0 0 rgba(57,217,138,0)}}
+
+  /* секции */
+  section{padding:64px 0}
+  .head{text-align:center;max-width:760px;margin:0 auto 38px}
+  .kicker{color:#79aaff;font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:12px}
+  h2{font-size:clamp(24px,3.2vw,38px);margin:12px 0 10px;letter-spacing:-.4px}
+  .sub{color:var(--muted);margin:0}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:linear-gradient(180deg,rgba(18,28,46,.96),rgba(11,19,32,.96));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .card:hover{transform:translateY(-4px);border-color:#29507f;box-shadow:0 18px 40px rgba(4,12,26,.6)}
+  .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+    background:rgba(47,125,255,.14);border:1px solid rgba(47,125,255,.32);margin-bottom:14px}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+
+  .winter{border:1px solid rgba(99,164,255,.35);
+    background:linear-gradient(120deg,rgba(18,44,90,.85),rgba(10,20,36,.92) 55%,rgba(23,58,116,.8));
+    border-radius:28px;padding:34px;display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center;position:relative;overflow:hidden}
+  .winter::before{content:"❄";position:absolute;right:-30px;top:-40px;font-size:200px;opacity:.07}
+  .winter h3{margin:10px 0 8px;font-size:clamp(22px,2.6vw,30px)}
+  .winter p{color:#b9d0f2;margin:0 0 18px}
+  .winter .big{font-size:clamp(26px,3vw,38px);font-weight:900;color:#cfe4ff;letter-spacing:-.5px}
+  .winter ul{margin:0;padding-left:18px;color:#b9d0f2;font-size:14.5px}
+  .winter li{margin:6px 0}
+
+  /* соглашение */
+  details.terms{background:linear-gradient(180deg,rgba(16,26,43,.96),rgba(10,18,31,.96));border:1px solid var(--line);
+    border-radius:var(--radius);padding:8px 22px}
+  details.terms summary{cursor:pointer;padding:16px 0;font-weight:800;font-size:16px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+  details.terms summary::-webkit-details-marker{display:none}
+  details.terms summary::after{content:"+";font-size:22px;color:#79aaff;line-height:1}
+  details.terms[open] summary::after{content:"–"}
+  .terms-body{color:var(--muted);font-size:14.5px;padding-bottom:18px}
+  .terms-body h4{color:var(--text);margin:18px 0 6px;font-size:15px}
+  .terms-body p{margin:4px 0}
+
+  footer{border-top:1px solid rgba(27,41,66,.7);padding:28px 0 44px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;gap:22px;padding-top:34px}
+    .mascot{order:-1}
+    .ring{width:300px;height:300px}
+    .grid{grid-template-columns:1fr 1fr}
+    .winter{grid-template-columns:1fr}
+    .links{display:none}
+    .burger{display:block}
+    .mobile.open{display:flex}
+  }
+  @media (max-width:600px){
+    .stats{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .stat{padding:16px 18px}
+    section{padding:48px 0}
+    .winter{padding:24px}
+  }
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="snow" id="snow"></div>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><i></i><span>DARK</span></div>
+    <nav class="links">
+      <a href="#features">Возможности</a>
+      <a href="#stats">Статистика</a>
+      <a href="#winter">Обновление</a>
+      <a href="#terms">Соглашение</a>
+    </nav>
+    <a class="btn" href="https://t.me/Pz_delivery_bot" target="_blank" rel="noopener" style="padding:12px 20px;font-size:14px">Открыть бота</a>
+    <button class="burger" id="burger" aria-label="Меню">☰</button>
+  </div>
+  <div class="wrap mobile" id="mobile">
+    <a href="#features">Возможности</a>
+    <a href="#stats">Статистика</a>
+    <a href="#winter">Обновление</a>
+    <a href="#terms">Соглашение</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="mascot">
+      <div class="ring"></div>
+      <svg viewBox="0 0 360 360" role="img" aria-label="Маскот DARK — робот в наушниках">
+        <defs>
+          <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f2f6ff"/><stop offset="1" stop-color="#c9d8f2"/>
+          </linearGradient>
+          <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a1526"/><stop offset="1" stop-color="#132a4d"/>
+          </linearGradient>
+          <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4b93ff"/><stop offset="1" stop-color="#1657cc"/>
+          </linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#61a6ff" stop-opacity=".55"/><stop offset="1" stop-color="#61a6ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="180" cy="180" rx="150" ry="150" fill="url(#glow)"/>
+        <ellipse cx="180" cy="330" rx="118" ry="16" fill="#040a14" opacity=".55"/>
+        <rect x="96" y="196" width="168" height="118" rx="34" fill="url(#body)"/>
+        <rect x="120" y="222" width="120" height="62" rx="20" fill="url(#visor)"/>
+        <circle cx="152" cy="252" r="9" fill="#63a4ff"><animate attributeName="opacity" values="1;.35;1" dur="3.2s" repeatCount="indefinite"/></circle>
+        <circle cx="208" cy="252" r="9" fill="#63a4ff"><animate attributeName="opacity" values="1;.35;1" dur="3.2s" begin=".5s" repeatCount="indefinite"/></circle>
+        <rect x="116" y="96" width="128" height="112" rx="40" fill="url(#body)"/>
+        <rect x="132" y="120" width="96" height="64" rx="26" fill="url(#visor)"/>
+        <circle cx="160" cy="152" r="8" fill="#7db4ff"/>
+        <circle cx="200" cy="152" r="8" fill="#7db4ff"/>
+        <rect x="170" y="170" width="20" height="6" rx="3" fill="#3f7bd6" opacity=".8"/>
+        <path d="M180 96 V70" stroke="#93a9c9" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="180" cy="60" r="12" fill="url(#blue)"/>
+        <circle cx="180" cy="60" r="20" fill="#2f7dff" opacity=".22"/>
+        <path d="M116 132a64 64 0 0 1 128 0" fill="none" stroke="#e3ebfa" stroke-width="14" stroke-linecap="round"/>
+        <rect x="92" y="128" width="30" height="62" rx="15" fill="url(#blue)"/>
+        <rect x="238" y="128" width="30" height="62" rx="15" fill="url(#blue)"/>
+        <rect x="86" y="186" width="42" height="30" rx="14" fill="#2f7dff" opacity=".35"/>
+        <rect x="232" y="186" width="42" height="30" rx="14" fill="#2f7dff" opacity=".35"/>
+        <rect x="150" y="286" width="60" height="16" rx="8" fill="#2f7dff" opacity=".5"/>
+      </svg>
+    </div>
+
+    <div>
+      <div class="badge">❄️ Зимнее обновление уже в боте</div>
+      <h1>DARK — твой <em>игровой мир</em> прямо в Telegram</h1>
+      <p class="lead">Экономика, бизнес, кланы, казино и сезонные ивенты. Одна кнопка — и ты в игре: без установок, регистраций и лишних экранов.</p>
+      <div class="cta">
+        <a class="btn" href="https://t.me/Pz_delivery_bot" target="_blank" rel="noopener">Перейти в бота →</a>
+        <a class="btn ghost" href="#features">Что внутри</a>
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat">
+          <div class="label">Пользователей</div>
+          <div class="value"><span data-count="1100">1 100</span><small>+</small></div>
+        </div>
+        <div class="stat">
+          <div class="label">Дней с основания</div>
+          <div class="value"><span data-count="31">31</span></div>
+        </div>
+        <div class="stat online">
+          <div class="label">Онлайн</div>
+          <div class="value"><span class="dot"></span><span data-count="128">128</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="head">
+        <div class="kicker">Возможности</div>
+        <h2>Внутри — целая экономика</h2>
+        <p class="sub">От первой монеты до собственной империи: каждая система работает сама и приносит доход.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="ico">💰</div><h3>Баланс и банк</h3><p>Храни деньги, открывай вклады и следи за курсом — всё в одном месте.</p></div>
+        <div class="card"><div class="ico">🏭</div><h3>Бизнес и фермы</h3><p>Фермы, шахты, сады, генераторы — пассивный доход, который растёт сам.</p></div>
+        <div class="card"><div class="ico">🛡</div><h3>Кланы</h3><p>Собирай команду, качай общие бонусы и дерись за место в топе.</p></div>
+        <div class="card"><div class="ico">🎲</div><h3>Кейсы и рулетка</h3><p>Испытай удачу: редкие предметы, крупные ставки и адреналин.</p></div>
+        <div class="card"><div class="ico">🏎</div><h3>Недвижимость и транспорт</h3><p>Реальные дома, яхты, вертолёты и машины — покупай, продавай, хвастайся.</p></div>
+        <div class="card"><div class="ico">🏆</div><h3>Топы и достижения</h3><p>Рейтинги по богатству, уровню и клану — поднимайся выше соседей.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="winter" style="padding-top:8px">
+    <div class="wrap">
+      <div class="winter">
+        <div>
+          <div class="kicker" style="color:#9ec6ff">Сезон 2026</div>
+          <h3>Зимний ивент: снежинки и подарки</h3>
+          <p>Каждый день забирай зимний бонус, копи снежинки и обменивай их в подарочном магазине на множители дохода.</p>
+          <ul>
+            <li>Ежедневный бонус: 25 100 000 ❄️ и 200 000 $</li>
+            <li>Магазин: множитель ×2 к деньгам за снежинки</li>
+            <li>Команды: «зима», «моя метель», «зимний бонус»</li>
+          </ul>
+        </div>
+        <div style="text-align:center">
+          <div class="big">25 100 000 ❄️</div>
+          <p style="margin:6px 0 18px">бонус за вход зимой</p>
+          <a class="btn" href="https://t.me/Pz_delivery_bot" target="_blank" rel="noopener">Забрать бонус</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terms" style="padding-top:8px">
+    <div class="wrap">
+      <div class="head" style="margin-bottom:22px">
+        <div class="kicker">Документы</div>
+        <h2>Пользовательское соглашение</h2>
+        <p class="sub">Коротко и по делу: что можно, что нельзя и как работает поддержка.</p>
+      </div>
+      <details class="terms">
+        <summary>Читать соглашение DARK</summary>
+        <div class="terms-body">
+          <h4>1. Общие положения</h4>
+          <p>1.1. Настоящее соглашение определяет правила использования бота DARK (далее — «Бот») и регулирует отношения между Администрацией проекта и Пользователем.</p>
+          <p>1.2. Начиная пользоваться Ботом, вы автоматически соглашаетесь с условиями этого соглашения.</p>
+          <p>1.3. Копировать материалы проекта и применять их в коммерческих целях без разрешения Администрации запрещено.</p>
+
+          <h4>2. Права и обязанности</h4>
+          <p>2.1. Администрация поддерживает работу Бота и развивает его возможности.</p>
+          <p>2.2. Пользование Ботом бесплатное.</p>
+          <p>2.3. Администрация вправе менять правила, обновлять функции, удалять аккаунты нарушителей и проводить плановые технические работы.</p>
+          <p>2.4. Пользователь обязуется соблюдать соглашение и не мешать работе Бота.</p>
+          <p>2.5. Запрещено использовать сторонние скрипты, автокликеры и других ботов для взаимодействия с проектом.</p>
+
+          <h4>3. Пожертвования</h4>
+          <p>3.1. Все пожертвования добровольные и возврату не подлежат.</p>
+          <p>3.2. Вознаграждение за пожертвование начисляется в течение 24 часов.</p>
+          <p>3.3. Если возникла ошибка — напишите Администрации в течение суток.</p>
+
+          <h4>4. Действие соглашения</h4>
+          <p>4.1. Соглашение действует с момента начала использования Бота.</p>
+          <p>4.2. Администрация может изменять условия в одностороннем порядке.</p>
+          <p>4.3. Срок действия соглашения — бессрочно.</p>
+          <p>4.4. Об изменениях Пользователи уведомляются в Боте или на сайте проекта.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© <span id="year">2026</span> DARK · игровой бот в Telegram</div>
+    <div style="display:flex;gap:18px">
+      <a href="https://t.me/Pz_delivery_bot" target="_blank" rel="noopener">Telegram</a>
+      <a href="#terms">Соглашение</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const burger = document.getElementById('burger');
+  const mobile = document.getElementById('mobile');
+  burger.addEventListener('click', () => {
+    mobile.classList.toggle('open');
+    burger.textContent = mobile.classList.contains('open') ? '✕' : '☰';
+  });
+  mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobile.classList.remove('open');
+    burger.textContent = '☰';
+  }));
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const counters = document.querySelectorAll('[data-count]');
+  const animate = (el) => {
+    const target = Number(el.dataset.count);
+    if (reduce) { el.textContent = target.toLocaleString('ru-RU'); return; }
+    const start = performance.now();
+    const dur = 1400;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); } });
+  }, { threshold: .4 });
+  counters.forEach(c => io.observe(c));
+
+  const snow = document.getElementById('snow');
+  if (!reduce && snow) {
+    const glyphs = ['❄', '❅', '❆'];
+    for (let i = 0; i < 26; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake';
+      f.textContent = glyphs[i % glyphs.length];
+      f.style.left = Math.random() * 100 + 'vw';
+      f.style.fontSize = (8 + Math.random() * 14) + 'px';
+      f.style.animationDuration = (9 + Math.random() * 12) + 's';
+      f.style.animationDelay = (-Math.random() * 20) + 's';
+      f.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+      snow.appendChild(f);
+    }
+  }
+</script>
+</body>
+</html>
