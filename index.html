@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARK GAME BOT</title>
-<meta name="description" content="DARK — игровой бот в Telegram. Игровые функции, экономика и развлечения. Не имеет отношения к реальному казино и азартным играм.">
+<meta name="description" content="DARK — игровой бот в Discord. Игровые функции, экономика и развлечения. Не имеет отношения к реальному казино и азартным играм.">
 <style>
   :root{
     --bg:#070c16;
@@ -146,7 +146,7 @@
     <button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">☀️</button>
     <button class="icon-btn lang-btn" id="langBtn" aria-label="Switch language" title="Switch language">EN</button>
     <button class="icon-btn burger" id="burger" aria-label="Меню">☰</button>
-    <a class="btn" href="https://t.me/Pz_delivery_bot" target="_blank" rel="noopener" style="padding:11px 18px;font-size:14px" data-i18n="cta.open">Открыть бота</a>
+    <a class="btn" href="https://discord.com/" data-invite target="_blank" rel="noopener" style="padding:11px 18px;font-size:14px" data-i18n="cta.open">Добавить в Discord</a>
   </div>
   <div class="wrap mobile" id="mobileMenu">
     <a href="#about" data-i18n="nav.about">О нас</a>
@@ -164,7 +164,7 @@
     <div>
       <h1>DARK <span>GAME</span> BOT</h1>
       <div class="cta">
-        <a class="btn" href="https://t.me/Pz_delivery_bot" target="_blank" rel="noopener" data-i18n="cta.go">Перейти в бота →</a>
+        <a class="btn" href="https://discord.com/" data-invite target="_blank" rel="noopener" data-i18n="cta.go">Перейти в Discord →</a>
         <a class="btn ghost" href="#terms" data-i18n="cta.rules">Правила</a>
       </div>
 
@@ -232,7 +232,7 @@
       <div>© <span id="year">2026</span> DARK. <span data-i18n="foot.rights">Все права защищены.</span></div>
       <div class="foot-links">
         <a href="#terms" data-i18n="foot.terms">Пользовательское соглашение</a>
-        <a href="https://t.me/Pz_delivery_bot" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://discord.com/" data-invite target="_blank" rel="noopener">Discord</a>
       </div>
     </div>
     <div class="foot-note" data-i18n="foot.note">Материалы сайта защищены законодательством об авторском праве. Копирование и коммерческое использование без разрешения правообладателя запрещены. Информация на сайте не является публичной офертой.</div>
@@ -240,13 +240,16 @@
 </footer>
 
 <script>
+  const INVITE = 'https://discord.com/';
+  document.querySelectorAll('a[data-invite]').forEach(function (a) { a.href = INVITE; });
+
   const I18N = {
     ru: {
       'nav.about': 'О нас',
       'nav.stats': 'Статистика',
       'nav.terms': 'Соглашение',
-      'cta.open': 'Открыть бота',
-      'cta.go': 'Перейти в бота →',
+      'cta.open': 'Добавить в Discord',
+      'cta.go': 'Перейти в Discord →',
       'cta.rules': 'Правила',
       'stat.players': 'Игроков',
       'stat.days': 'Дней с запуска',
@@ -284,8 +287,8 @@
       'nav.about': 'About',
       'nav.stats': 'Stats',
       'nav.terms': 'Terms',
-      'cta.open': 'Open the bot',
-      'cta.go': 'Open the bot →',
+      'cta.open': 'Add to Discord',
+      'cta.go': 'Open Discord →',
       'cta.rules': 'Rules',
       'stat.players': 'Players',
       'stat.days': 'Days online',
